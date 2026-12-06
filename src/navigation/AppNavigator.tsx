@@ -7,8 +7,6 @@ import {VisitorScreen} from "@/screen/VisitorScreen";
 import {MainTabs} from "@/components/MainTabs";
 import {TermsScreen} from "@/screen/TermsScreen";
 import {SplashScreen} from "@/screen/SplashScreen";
-
-
 export type RootStackParamList = {
   Splash: undefined;
   Onboarding: undefined;

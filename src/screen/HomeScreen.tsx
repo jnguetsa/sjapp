@@ -2,10 +2,10 @@ import React from 'react';
 import { Alert, ScrollView, StatusBar, Text, TouchableOpacity, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { BottomTabScreenProps } from '@react-navigation/bottom-tabs';
-import { ArrowRight } from '@/components/ArrowRight';
 import { GradientFill } from '@/components/GradientFill';
 import { BellIcon, CheckIcon, ChevronRight, DownloadIcon, SearchIcon } from '@/components/Icons';
 import type { MainTabParamList } from '@/navigation/MainTabs';
+import {ArrowRight} from "@/components/ArrowRigth";
 
 type Props = BottomTabScreenProps<MainTabParamList, 'Home'>;
 

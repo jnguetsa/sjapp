@@ -3,7 +3,6 @@ import { Alert, StatusBar, Text, TouchableOpacity, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as SecureStore from 'expo-secure-store';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { ArrowRight } from '@/components/ArrowRight';
 import { Glow } from '@/components/Glow';
 import { GradientFill } from '@/components/GradientFill';
 import { CheckIcon, CheckboxTick, ChevronRight, FileIcon } from '@/components/Icons';
@@ -12,6 +11,7 @@ import { PrimaryButton } from '@/components/PrimaryButton';
 import { Sheet } from '@/components/Sheet';
 import { SJDocLogo } from '@/components/SJDocLogo';
 import { RootStackParamList } from '@/navigation/AppNavigator';
+import {ArrowRight} from "@/components/ArrowRigth";
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Terms'>;
 
