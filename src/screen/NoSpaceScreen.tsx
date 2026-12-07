@@ -1,13 +1,13 @@
 import React from 'react';
 import { StatusBar, Text, TouchableOpacity, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import * as SecureStore from 'expo-secure-store';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { Glow } from '@/components/Glow';
 import { FolderXIcon } from '@/components/Icons';
 import { PrimaryButton } from '@/components/PrimaryButton';
 import { Sheet } from '@/components/Sheet';
 import { RootStackParamList } from '@/navigation/AppNavigator';
+import { clearSession } from '@/services/session';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'NoSpace'>;
 
@@ -16,11 +16,7 @@ export const NoSpaceScreen: React.FC<Props> = ({ navigation }) => {
   const insets = useSafeAreaInsets();
 
   const signOut = async () => {
-    try {
-      await SecureStore.deleteItemAsync('auth_token');
-    } catch {
-      // non bloquant
-    }
+    await clearSession(); // jetons + compte Google
     navigation.replace('Login');
   };
 

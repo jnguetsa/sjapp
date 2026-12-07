@@ -1,12 +1,12 @@
 import React, { useMemo, useState } from 'react';
-import { Alert, ScrollView, StatusBar, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { Alert, ScrollView, StatusBar, Text, TouchableOpacity, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { GradientFill } from '@/components/GradientFill';
-import { DownloadIcon, GoogleIcon, SearchIcon } from '@/components/Icons';
+import { DownloadIcon, GoogleIcon } from '@/components/Icons';
 import { PrimaryButton } from '@/components/PrimaryButton';
 import { useGoogleAuth } from '@/hooks/useGoogleAuth';
 import { RootStackParamList } from '@/navigation/AppNavigator';
+import {SearchHeader} from "@/components/SearchHeader";
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Visitor'>;
 
@@ -49,36 +49,13 @@ export const VisitorScreen: React.FC<Props> = ({ navigation }) => {
     <View className="flex-1 bg-sj-bg">
       <StatusBar barStyle="light-content" />
 
-      {/* En-tête dégradé : coins bas 26 ; hauteur = zone système + 98 (142 dans la maquette) */}
-      <View
-        className="overflow-hidden rounded-b-[26px] bg-sj-primary px-[18px]"
-        style={{ paddingTop: insets.top + 3, paddingBottom: 18 }}
-      >
-        <GradientFill />
-        <View className="h-[24px] flex-row items-center justify-between">
-          <Text className="font-jakarta-extrabold text-[17px] text-white">Documents publics</Text>
-          <View
-            className="h-[24px] w-[96px] items-center justify-center rounded-full"
-            style={{ backgroundColor: 'rgba(255,255,255,0.2)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.25)' }}
-          >
-            <Text className="font-jakarta-bold text-[10.5px] text-white">Sans compte</Text>
-          </View>
-        </View>
-
-        <View className="mt-[13px] h-[40px] flex-row items-center rounded-[14px] bg-white px-[8px]">
-          <SearchIcon size={16} />
-          <TextInput
-            value={query}
-            onChangeText={setQuery}
-            placeholder="Rechercher un titre..."
-            placeholderTextColor="#647482"
-            returnKeyType="search"
-            autoCorrect={false}
-            className="ml-[10px] flex-1 font-jakarta text-[12px] text-sj-ink"
-            style={{ paddingVertical: 0 }}
-          />
-        </View>
-      </View>
+      <SearchHeader
+        title="Documents publics"
+        badge="Sans compte"
+        placeholder="Rechercher un titre..."
+        value={query}
+        onChangeText={setQuery}
+      />
 
       {/* Contenu défilant (la maquette tient sur 745, mais les petits écrans ont besoin du défilement) */}
       <ScrollView

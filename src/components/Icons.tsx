@@ -108,3 +108,33 @@ export const BellIcon: React.FC<IconProps> = ({ size = 19, color = '#FFFFFF' }) 
     <Path d="M10 21a2 2 0 0 0 4 0" />
   </Svg>
 );
+
+/** Trois points « ⋯ » (menu d'un document) */
+export const DotsIcon: React.FC<IconProps> = ({ size = 18, color = '#647482' }) => (
+  <Svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={2.6} strokeLinecap="round" strokeLinejoin="round">
+    <Path d="M5 12h.01M12 12h.01M19 12h.01" />
+  </Svg>
+);
+
+/** Croix de fermeture */
+export const CloseIcon: React.FC<IconProps> = ({ size = 12, color = '#647482' }) => (
+  <Svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round">
+    <Path d="M6 6l12 12M18 6L6 18" />
+  </Svg>
+);
+
+/** Livre ouvert (« Ouvrir et consulter ») */
+export const BookIcon: React.FC<IconProps> = ({ size = 17, color = '#1468C4' }) => (
+  <Svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+    <Path d="M2 5h6a4 4 0 0 1 4 4v11a3 3 0 0 0-3-3H2z" />
+    <Path d="M22 5h-6a4 4 0 0 0-4 4v11a3 3 0 0 1 3-3h7z" />
+  </Svg>
+);
+
+/** Lien (« Partager le lien interne ») */
+export const LinkIcon: React.FC<IconProps> = ({ size = 17, color = '#1468C4' }) => (
+  <Svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+    <Path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1" />
+    <Path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1" />
+  </Svg>
+);

@@ -7,6 +7,7 @@ import {
     statusCodes,
 } from '@react-native-google-signin/google-signin';
 import * as SecureStore from 'expo-secure-store';
+import { ACCESS_TOKEN_KEY, REFRESH_TOKEN_KEY } from '@/services/session';
 
 const API_BASE_URL = (process.env.EXPO_PUBLIC_API_URL ?? '').replace(/\/+$/, '');
 const MOBILE_GOOGLE_ENDPOINT = `${API_BASE_URL}/auth/mobile/google`;
@@ -56,8 +57,8 @@ export function useGoogleAuth({ onSuccess, onNoSpace }: UseGoogleAuthOptions) {
             const payload: MobileGoogleAuthResponse = await apiRes.json().catch(() => ({}));
 
             if (apiRes.ok && payload.accessToken && payload.refreshToken) {
-                await SecureStore.setItemAsync('accessToken', payload.accessToken);
-                await SecureStore.setItemAsync('refreshToken', payload.refreshToken);
+                await SecureStore.setItemAsync(ACCESS_TOKEN_KEY, payload.accessToken);
+                await SecureStore.setItemAsync(REFRESH_TOKEN_KEY, payload.refreshToken);
                 onSuccess();
                 return;
             }

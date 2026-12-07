@@ -2,7 +2,8 @@ import React from 'react';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { TabBar } from '@/components/TabBar';
 import { HomeScreen } from '@/screen/HomeScreen';
-import { ChatScreen, DocumentsScreen, ProfileScreen } from '@/screen/PlaceholderScreens';
+import { DocumentsScreen } from '@/screen/DocumentsScreen';
+import { ChatScreen, ProfileScreen } from '@/screen/PlaceholderScreens';
 
 export type MainTabParamList = {
   Home: undefined;
