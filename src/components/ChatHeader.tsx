@@ -8,6 +8,8 @@ interface Props {
   subtitle: string;
   /** Conversation commencée : recherche + menu à la place de l'historique */
   inConversation: boolean;
+  /** Hors ligne : en-tête sans avatar, « Questions en attente » en ambre et pastille « Mode Hors ligne » */
+  offline?: boolean;
   onBack: () => void;
   onScope: () => void;
   onHistory: () => void;
@@ -30,8 +32,40 @@ const HeaderButton: React.FC<{ onPress: () => void; label: string; children: Rea
 );
 
 /** En-tête du chat : dégradé, coins bas 24, bouton retour 34, avatar « IA » 38, titre 14,5. */
-export const ChatHeader: React.FC<Props> = ({ subtitle, inConversation, onBack, onScope, onHistory, onSearch, onMore }) => {
+export const ChatHeader: React.FC<Props> = ({ subtitle, inConversation, offline, onBack, onScope, onHistory, onSearch, onMore }) => {
   const insets = useSafeAreaInsets();
+
+  if (offline) {
+    return (
+      <View className="overflow-hidden bg-sj-primary px-[16px]" style={{ paddingTop: insets.top + 7, paddingBottom: 15 }}>
+        <GradientFill />
+        <View className="h-[34px] flex-row items-center">
+          <TouchableOpacity
+            onPress={onBack}
+            activeOpacity={0.7}
+            accessibilityLabel="Retour"
+            hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+            className="ml-[5px] mr-[11px]"
+          >
+            <ArrowLeftIcon size={18} />
+          </TouchableOpacity>
+          <View className="flex-1">
+            <Text numberOfLines={1} className="font-jakarta-bold text-[14.5px] leading-[18px] text-white">
+              SJDoc Assistant
+            </Text>
+            <View className="flex-row items-center">
+              <View className="h-[6px] w-[6px] rounded-full bg-[#FCD34D]" />
+              <Text className="ml-[5px] font-jakarta text-[10.5px] leading-[14px] text-[#FCD34D]">Questions en attente</Text>
+            </View>
+          </View>
+          <View className="ml-[10px] h-[24px] min-w-[98px] items-center justify-center rounded-full bg-[#FEF3C7] px-[10px]">
+            <Text className="font-jakarta-bold text-[10px] text-[#B45309]">Mode Hors ligne</Text>
+          </View>
+        </View>
+      </View>
+    );
+  }
+
   return (
     <View
       className="overflow-hidden rounded-b-[24px] bg-sj-primary px-[16px]"

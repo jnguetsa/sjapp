@@ -1,5 +1,5 @@
 import React from 'react';
-import Svg, { Circle, Path } from 'react-native-svg';
+import Svg, { Circle, Path, Rect } from 'react-native-svg';
 
 interface IconProps {
   size?: number;
@@ -138,3 +138,58 @@ export const LinkIcon: React.FC<IconProps> = ({ size = 17, color = '#1468C4' }) 
     <Path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1" />
   </Svg>
 );
+
+const mk = (paths: React.ReactNode, defSize: number, defColor: string, sw = 2): React.FC<IconProps> =>
+  ({ size = defSize, color = defColor }) => (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={sw} strokeLinecap="round" strokeLinejoin="round">
+      {paths}
+    </Svg>
+  );
+
+/** Icônes du Chat IA */
+export const ArrowLeftIcon = mk(<Path d="M19 12H5M12 5l-7 7 7 7" />, 18, '#FFFFFF');
+export const ClockIcon = mk(<><Circle cx={12} cy={12} r={9} /><Path d="M12 7v5l3 2" /></>, 17, '#FFFFFF');
+export const MicIcon = mk(<Path d="M12 3a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3zM5 11a7 7 0 0 0 14 0M12 18v3" />, 17, '#647482');
+export const SendIcon = mk(<Path d="M12 19V5M5 12l7-7 7 7" />, 18, '#FFFFFF', 2.4);
+export const ArrowUpRightIcon = mk(<Path d="M7 17L17 7M8 7h9v9" />, 14, '#2C87F0', 2.4);
+export const CopyIcon = mk(<><Rect x={9} y={9} width={12} height={12} rx={2} /><Path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1" /></>, 15, '#647482', 2.1);
+export const RefreshIcon = mk(<><Path d="M21 12a9 9 0 1 1-3-6.7L21 8" /><Path d="M21 3v5h-5" /></>, 15, '#647482', 2.1);
+export const BookmarkIcon = mk(<Path d="M6 4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v17l-6-4-6 4z" />, 15, '#647482', 2.1);
+export const TrashIcon = mk(<Path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" />, 16, '#E11D48', 2.1);
+export const ChevronDownIcon = mk(<Path d="M5 9l7 7 7-7" />, 10, '#FFFFFF', 2.8);
+
+/** Carré « Arrêter » (réponse en cours) */
+export const StopIcon: React.FC<{ size?: number }> = ({ size = 12 }) => (
+  <Svg width={size} height={size} viewBox="0 0 12 12">
+    <Rect x={1} y={1} width={10} height={10} rx={2.5} fill="#FFFFFF" />
+  </Svg>
+);
+
+/** Flèche « retour au chat » (corner-up-left) */
+export const CornerUpLeftIcon = mk(<><Path d="M9 14L4 9l5-5" /><Path d="M4 9h10a6 6 0 0 1 6 6v5" /></>, 17, '#FFFFFF');
+/** Chevron gauche (précédent) */
+export const ChevronLeftIcon = mk(<Path d="M15 5l-7 7 7 7" />, 13, '#647482', 2.4);
+/** Chevron droit à trait fin (suivant) */
+export const ChevronRightThinIcon = mk(<Path d="M9 5l7 7-7 7" />, 13, '#647482', 2.4);
+
+/** Icônes du Profil (trait 2,1 dans une tuile de 26 px) */
+export const SchoolIcon = mk(<><Path d="M3 10l9-6 9 6" /><Path d="M5 10v10M19 10v10M9 20v-6h6v6M3 20h18" /></>, 16, '#2C87F0', 2.1);
+export const GlobeIcon = mk(<><Circle cx={12} cy={12} r={9} /><Path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18" /></>, 16, '#2C87F0', 2.1);
+export const MoonIcon = mk(<Path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" />, 16, '#2C87F0', 2.1);
+export const ShieldIcon = mk(<Path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z" />, 16, '#2C87F0', 2.1);
+export const LogOutIcon = mk(<Path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9" />, 16, '#E11D48');
+export const AlertTriangleIcon = mk(<><Path d="M12 3L2.5 20h19z" /><Path d="M12 10v4M12 17h.01" /></>, 16, '#B45309');
+
+/** Icônes de l'Historique */
+export const MessageSquareIcon = mk(<Path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />, 22, '#2C87F0');
+export const PlusIcon = mk(<Path d="M12 5v14M5 12h14" />, 24, '#FFFFFF', 2.4);
+
+/** Étoile des conversations sauvegardées : pleine ambre #F59E0B, sinon contour gris #A9B8C6 */
+export const StarIcon: React.FC<{ size?: number; filled?: boolean }> = ({ size = 20, filled = false }) => (
+  <Svg width={size} height={size} viewBox="0 0 24 24" fill={filled ? '#F59E0B' : 'none'} stroke={filled ? '#F59E0B' : '#A9B8C6'} strokeWidth={2} strokeLinejoin="round">
+    <Path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
+  </Svg>
+);
+
+/** Sablier (question en file d'attente) */
+export const HourglassIcon = mk(<Path d="M6 3h12M6 21h12M7 3c0 5 5 6 5 9s-5 4-5 9M17 3c0 5-5 6-5 9s5 4 5 9" />, 13, '#2C87F0');

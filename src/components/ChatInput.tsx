@@ -14,10 +14,11 @@ interface Props {
   pending: boolean;
   /** Le micro n'apparaît que sur l'écran d'accueil du chat (06) */
   showMic: boolean;
+  placeholder?: string;
 }
 
 /** Barre de saisie : 322 × 50, rayon 24 ; micro 34 ; bouton d'envoi 38 (dégradé, rayon 16). */
-export const ChatInput: React.FC<Props> = ({ value, onChangeText, onSend, onStop, onMic, pending, showMic }) => {
+export const ChatInput: React.FC<Props> = ({ value, onChangeText, onSend, onStop, onMic, pending, showMic, placeholder = 'Posez votre question...' }) => {
   const insets = useSafeAreaInsets();
   const canSend = value.trim().length > 0;
 
@@ -30,7 +31,7 @@ export const ChatInput: React.FC<Props> = ({ value, onChangeText, onSend, onStop
         value={value}
         onChangeText={onChangeText}
         onSubmitEditing={onSend}
-        placeholder="Posez votre question..."
+        placeholder={placeholder}
         placeholderTextColor="#647482"
         returnKeyType="send"
         editable={!pending}

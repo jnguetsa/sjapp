@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
 import { Alert, StatusBar, Text, TouchableOpacity, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import * as SecureStore from 'expo-secure-store';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
+import { ArrowRight } from '@/components/ArrowRight';
 import { Glow } from '@/components/Glow';
 import { GradientFill } from '@/components/GradientFill';
 import { CheckIcon, CheckboxTick, ChevronRight, FileIcon } from '@/components/Icons';
@@ -11,11 +11,9 @@ import { PrimaryButton } from '@/components/PrimaryButton';
 import { Sheet } from '@/components/Sheet';
 import { SJDocLogo } from '@/components/SJDocLogo';
 import { RootStackParamList } from '@/navigation/AppNavigator';
-import {ArrowRight} from "@/components/ArrowRigth";
+import { acceptTerms } from '@/services/auth';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Terms'>;
-
-const TERMS_VERSION = '1.0';
 
 const DOCS = [
   { id: 'terms', title: 'Conditions d’utilisation', meta: 'Version 1.0 • 4 min de lecture' },
@@ -37,14 +35,19 @@ export const TermsScreen: React.FC<Props> = ({ navigation }) => {
     Alert.alert(id === 'terms' ? 'Conditions d’utilisation' : 'Politique de confidentialité', 'Lecture du document à brancher.');
   };
 
+  const [saving, setSaving] = useState(false);
+
   const onContinue = async () => {
+    if (saving) return;
+    setSaving(true);
     try {
-      await SecureStore.setItemAsync('terms_accepted_version', TERMS_VERSION);
+      await acceptTerms(); // POST /me/terms puis profil local mis à jour
+      navigation.reset({ index: 0, routes: [{ name: 'Main' }] });
     } catch {
-      // non bloquant
+      Alert.alert('Connexion requise', 'Impossible d’enregistrer votre acceptation. Vérifiez votre connexion et réessayez.');
+    } finally {
+      setSaving(false);
     }
-    // TODO : enregistrer l'acceptation côté backend (version + date)
-    navigation.replace('Main'); // écran 04 « Accueil » (zone à onglets)
   };
 
   return (
@@ -132,7 +135,7 @@ export const TermsScreen: React.FC<Props> = ({ navigation }) => {
 
         {/* Bouton : inactif tant que la case n'est pas cochée */}
         <View className="mt-[33px]" style={{ opacity: accepted ? 1 : 0.5 }}>
-          <PrimaryButton onPress={onContinue} disabled={!accepted}>
+          <PrimaryButton onPress={onContinue} disabled={!accepted} loading={saving}>
             <Text className="font-jakarta-bold text-[14.5px] text-white">Continuer</Text>
             <View className="ml-[6px]">
               <ArrowRight size={16} />

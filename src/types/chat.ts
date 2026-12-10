@@ -3,6 +3,8 @@ export interface SourceRef {
   /** Nom du document : « All about RAG.pdf » */
   doc: string;
   page: number;
+  /** Identifiant du document côté API (pour ouvrir le fichier) */
+  documentId?: string;
 }
 
 export interface AnswerSection {
@@ -20,6 +22,8 @@ export interface ChatMessage {
   text?: string;
   sections?: AnswerSection[];
   saved?: boolean;
+  /** Question posée hors ligne, pas encore envoyée */
+  queued?: boolean;
 }
 
 export interface Scope {

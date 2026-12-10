@@ -1,6 +1,7 @@
 import React from 'react';
 import { ActivityIndicator, Text, TouchableOpacity, useWindowDimensions, View } from 'react-native';
-import { ArrowUpRightIcon, BookmarkIcon, CopyIcon, RefreshIcon } from './Icons';
+import Svg, { Rect } from 'react-native-svg';
+import { ArrowUpRightIcon, BookmarkIcon, CopyIcon, HourglassIcon, RefreshIcon } from './Icons';
 import { GradientFill } from './GradientFill';
 import type { ChatMessage, SourceRef } from '@/types/chat';
 
@@ -25,9 +26,20 @@ export const UserBubble: React.FC<{ message: ChatMessage }> = ({ message }) => {
           {message.text}
         </Text>
       </View>
-      <Text className="mt-[5px] mr-[3px] font-jakarta text-[10px] leading-[13px] text-sj-gray">
-        {`Envoyé • ${message.time} ✓✓`}
-      </Text>
+      {message.queued ? (
+        <View className="mb-[13px] mr-[2px] mt-[6px] flex-row items-center">
+          <Text className="font-jakarta-semibold text-[10px] leading-[13px] text-[#B45309]">
+            {`En file d’attente • ${message.time}`}
+          </Text>
+          <View className="ml-[3px]">
+            <HourglassIcon size={11} color="#B45309" />
+          </View>
+        </View>
+      ) : (
+        <Text className="mt-[5px] mr-[3px] font-jakarta text-[10px] leading-[13px] text-sj-gray">
+          {`Envoyé • ${message.time} ✓✓`}
+        </Text>
+      )}
     </View>
   );
 };
@@ -58,7 +70,7 @@ const SourceChip: React.FC<{ source: SourceRef; active: boolean; onPress: () => 
 interface CardProps {
   message: ChatMessage;
   activeSource: string | null;
-  onSource: (s: SourceRef) => void;
+  onSource: (s: SourceRef, m: ChatMessage) => void;
   onCopy: (m: ChatMessage) => void;
   onRegenerate: (m: ChatMessage) => void;
   onOpenSources: (m: ChatMessage) => void;
@@ -94,7 +106,7 @@ export const AssistantCard: React.FC<CardProps> = ({ message, activeSource, onSo
           <Text className="font-jakarta text-[11.5px] leading-[16px] text-[#2C3A47]">{s.text}</Text>
           <View className="mt-[4px]" style={{ gap: 6 }}>
             {s.sources.map((src) => (
-              <SourceChip key={src.id} source={src} active={activeSource === src.id} onPress={() => onSource(src)} />
+              <SourceChip key={src.id} source={src} active={activeSource === src.id} onPress={() => onSource(src, message)} />
             ))}
           </View>
         </View>
@@ -141,3 +153,39 @@ export const PendingCard: React.FC = () => (
     <Text className="ml-[10px] font-jakarta-semibold text-[11.5px] text-sj-gray">Recherche dans vos documents…</Text>
   </View>
 );
+
+/** Carte pointillée « n questions en attente » (hors ligne) : bordure bleue 45 % en tirets, rayon 16. */
+export const QueueInfoCard: React.FC<{ count: number }> = ({ count }) => {
+  const [size, setSize] = React.useState({ w: 0, h: 0 });
+  return (
+    <View
+      onLayout={(e) => setSize({ w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height })}
+      className="rounded-[16px] bg-white px-[15px] pb-[14px] pt-[14px]"
+    >
+      {size.w > 0 ? (
+        <Svg width={size.w} height={size.h} style={{ position: 'absolute', left: 0, top: 0 }} pointerEvents="none">
+          <Rect
+            x={0.5}
+            y={0.5}
+            width={size.w - 1}
+            height={size.h - 1}
+            rx={16}
+            fill="none"
+            stroke="#2C87F0"
+            strokeOpacity={0.45}
+            strokeDasharray="5 4"
+          />
+        </Svg>
+      ) : null}
+      <View className="flex-row items-center">
+        <HourglassIcon size={13} />
+        <Text className="ml-[7px] font-jakarta-extrabold text-[11.5px] leading-[16px] text-sj-ink">
+          {count === 1 ? '1 question en attente' : `${count} questions en attente`}
+        </Text>
+      </View>
+      <Text className="mt-[4px] font-jakarta text-[11px] leading-[17px] text-sj-gray">
+        {'Envoi automatique dès le retour du réseau.\nLes réponses arriveront ici, même plus tard.'}
+      </Text>
+    </View>
+  );
+};

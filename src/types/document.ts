@@ -10,4 +10,13 @@ export interface DocItem {
   type: DocType;
   /** Téléchargé / disponible hors ligne */
   available: boolean;
+  /** Nombre de pages (PDF) si connu */
+  pages?: number;
+  mime?: string;
+  /** Document du corpus public (visible sans compte) */
+  isPublic?: boolean;
+  /** Espace : « L4 ISI », « Public »… */
+  space?: string;
+  /** Chemin du fichier téléchargé sur le téléphone (file://…) */
+  localUri?: string;
 }

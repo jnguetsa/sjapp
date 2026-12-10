@@ -1,24 +1,32 @@
+import { api } from './api';
 import type { AnswerSection } from '@/types/chat';
 
 export const formatTime = (d = new Date()) =>
   `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
 
+/** EXPO_PUBLIC_USE_MOCK=1 dans .env : réponses simulées, sans backend (démonstration). */
+const USE_MOCK = process.env.EXPO_PUBLIC_USE_MOCK === '1';
+
 /**
- * MOCK : simule la réponse de l'IA. À remplacer par l'appel à votre backend, par exemple :
- *   POST `${API_URL}/chat`  { question, scopeId }  →  { sections: AnswerSection[] }
- * avec l'en-tête `Authorization: Bearer <accessToken>` (voir services/session.ts).
+ * Pose une question au moteur RAG : POST /chat { question, scopeId } → { sections }.
+ * Chaque source doit porter `documentId` pour que le visualiseur ouvre le bon fichier.
  * Le `signal` permet d'interrompre la requête (bouton « Arrêter »).
  */
-export function askQuestion(question: string, scopeId: string, signal?: AbortSignal): Promise<AnswerSection[]> {
+export async function askQuestion(question: string, scopeId: string, signal?: AbortSignal): Promise<AnswerSection[]> {
+  if (USE_MOCK) return mockAnswer(question, signal);
+  const res = await api<{ sections: AnswerSection[] }>('/chat', {
+    method: 'POST',
+    body: { question, scopeId },
+    signal,
+  });
+  return res.sections;
+}
+
+function mockAnswer(question: string, signal?: AbortSignal): Promise<AnswerSection[]> {
   return new Promise((resolve, reject) => {
     const timer = setTimeout(() => {
       if (/connexion|hors ligne/i.test(question)) {
-        resolve([
-          {
-            text: 'Oui, si vous l’avez téléchargé.',
-            sources: [{ id: 's6', doc: 'Cahier_Charges.pdf', page: 6 }],
-          },
-        ]);
+        resolve([{ text: 'Oui, si vous l’avez téléchargé.', sources: [{ id: 's6', doc: 'Cahier_Charges.pdf', page: 6 }] }]);
         return;
       }
       resolve([

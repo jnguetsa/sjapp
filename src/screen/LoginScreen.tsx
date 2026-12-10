@@ -9,6 +9,7 @@ import { PrimaryButton } from '@/components/PrimaryButton';
 import { Sheet } from '@/components/Sheet';
 import { SJDocLogo } from '@/components/SJDocLogo';
 import { useGoogleAuth } from '@/hooks/useGoogleAuth';
+import { routeAfterLogin } from '@/services/auth';
 import { RootStackParamList } from '@/navigation/AppNavigator';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Login'>;
@@ -17,7 +18,9 @@ export const LoginScreen: React.FC<Props> = ({ navigation }) => {
   const insets = useSafeAreaInsets();
 
   const { signIn, isLoading } = useGoogleAuth({
-    onSuccess: () => navigation.replace('Terms'),
+    onSuccess: () => {
+      routeAfterLogin().then((route) => navigation.reset({ index: 0, routes: [{ name: route }] }));
+    },
     onNoSpace: () => navigation.replace('NoSpace'),
   });
 

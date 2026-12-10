@@ -1,36 +1,47 @@
-import React from 'react';
-import { Alert, ScrollView, StatusBar, Text, TouchableOpacity, View } from 'react-native';
+import React, { useCallback, useMemo, useState } from 'react';
+import { ActivityIndicator, Alert, ScrollView, StatusBar, Text, TouchableOpacity, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { BottomTabScreenProps } from '@react-navigation/bottom-tabs';
+import { useFocusEffect, useNavigation } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { ArrowRight } from '@/components/ArrowRight';
 import { GradientFill } from '@/components/GradientFill';
 import { BellIcon, CheckIcon, ChevronRight, DownloadIcon, SearchIcon } from '@/components/Icons';
+import type { RootStackParamList } from '@/navigation/AppNavigator';
 import type { MainTabParamList } from '@/navigation/MainTabs';
-import {ArrowRight} from "@/components/ArrowRigth";
+import { useDocuments } from '@/hooks/useDocuments';
+import { getRecents, recordOpened } from '@/services/documents';
+import { firstName, useCurrentUser } from '@/services/user';
+import type { DocItem } from '@/types/document';
+import { viewerParamsForDoc } from '@/types/viewer';
 
 type Props = BottomTabScreenProps<MainTabParamList, 'Home'>;
-
-// TODO : prénom, nombre de documents et « téléchargés » viennent de l'API / du stockage local
-const USER_NAME = 'Junior';
-const SCHOOL = 'Saint Jean Ingénieur';
-const DOC_COUNT = 12;
-const DOWNLOADED_COUNT = 4;
-
-interface RecentDoc {
-  id: string;
-  title: string;
-  meta: string;
-  available: boolean; // disponible hors ligne ?
-}
-
-const RECENT: RecentDoc[] = [
-  { id: '1', title: 'Règlement des études 2026', meta: 'Public • 1,8 Mo • mis à jour hier', available: true },
-  { id: '2', title: 'Cours d’analyse financière', meta: 'L4 ISI • 4,2 Mo • 48 pages', available: false },
-  { id: '3', title: 'All about RAG.pdf', meta: 'L4 ISI • 2,4 Mo • 24 pages', available: true },
-];
 
 /** Écran 04 : Accueil « bento ». */
 export const HomeScreen: React.FC<Props> = ({ navigation }) => {
   const insets = useSafeAreaInsets();
+  const root = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
+  const user = useCurrentUser();
+  const { docs, progress, download } = useDocuments();
+  const [recentIds, setRecentIds] = useState<string[]>([]);
+
+  useFocusEffect(
+    useCallback(() => {
+      getRecents().then(setRecentIds);
+    }, []),
+  );
+
+  // Consultés récemment : derniers ouverts ; à défaut, les premiers documents de la liste
+  const recent = useMemo(() => {
+    const opened = recentIds.map((id) => docs.find((d) => d.id === id)).filter((d): d is DocItem => !!d);
+    return (opened.length > 0 ? opened : docs).slice(0, 3);
+  }, [recentIds, docs]);
+  const downloadedCount = docs.filter((d) => d.available).length;
+
+  const openDoc = (doc: DocItem) => {
+    recordOpened(doc.id);
+    root.navigate('Viewer', viewerParamsForDoc(doc));
+  };
 
   const goChat = () => navigation.navigate('Chat');
   const goDocuments = () => navigation.navigate('Documents');
@@ -50,7 +61,7 @@ export const HomeScreen: React.FC<Props> = ({ navigation }) => {
         <View className="flex-row items-center justify-between">
           <View>
             <Text className="font-jakarta-extrabold text-[20px] leading-[25px] text-white">
-              Bonjour, {USER_NAME}
+              Bonjour, {firstName(user)}
             </Text>
             <View className="mt-[2px] flex-row items-center">
               <View className="h-[7px] w-[7px] rounded-full bg-[#6EE7B7]" />
@@ -58,7 +69,7 @@ export const HomeScreen: React.FC<Props> = ({ navigation }) => {
                 className="ml-[6px] font-jakarta text-[11.5px] leading-[16px]"
                 style={{ color: 'rgba(255,255,255,0.9)' }}
               >
-                {SCHOOL} • En ligne
+                {user.school} • En ligne
               </Text>
             </View>
           </View>
@@ -80,7 +91,7 @@ export const HomeScreen: React.FC<Props> = ({ navigation }) => {
 
         {/* Fausse barre : ouvre la recherche hybride (écran 11) */}
         <TouchableOpacity
-          onPress={() => todo('Recherche')}
+          onPress={() => root.navigate('Search')}
           activeOpacity={0.9}
           className="mt-[14px] h-[42px] flex-row items-center rounded-[14px] bg-white px-[9px]"
         >
@@ -129,7 +140,7 @@ export const HomeScreen: React.FC<Props> = ({ navigation }) => {
               className="h-[56px] flex-row items-center justify-between rounded-[16px] border border-sj-border bg-white px-[14px]"
             >
               <View>
-                <Text className="font-jakarta-extrabold text-[16px] leading-[20px] text-sj-primary">{DOC_COUNT}</Text>
+                <Text className="font-jakarta-extrabold text-[16px] leading-[20px] text-sj-primary">{docs.length}</Text>
                 <Text className="mt-[2px] font-jakarta-semibold text-[10.5px] leading-[14px] text-sj-gray">Documents</Text>
               </View>
               <ChevronRight size={16} />
@@ -142,7 +153,7 @@ export const HomeScreen: React.FC<Props> = ({ navigation }) => {
             >
               <View>
                 <Text className="font-jakarta-extrabold text-[16px] leading-[20px] text-sj-primary">
-                  {DOWNLOADED_COUNT}
+                  {downloadedCount}
                 </Text>
                 <Text className="mt-[2px] font-jakarta-semibold text-[10.5px] leading-[14px] text-sj-gray">Téléchargés</Text>
               </View>
@@ -160,10 +171,10 @@ export const HomeScreen: React.FC<Props> = ({ navigation }) => {
           </TouchableOpacity>
         </View>
 
-        {RECENT.map((doc) => (
+        {recent.map((doc) => (
           <TouchableOpacity
             key={doc.id}
-            onPress={() => todo(doc.title)} // TODO : ouvrir le visualiseur (écran 08)
+            onPress={() => openDoc(doc)}
             activeOpacity={0.8}
             className="mt-[10px] h-[62px] flex-row items-center rounded-[16px] border border-sj-border bg-white px-[12px]"
           >
@@ -186,12 +197,13 @@ export const HomeScreen: React.FC<Props> = ({ navigation }) => {
               </View>
             ) : (
               <TouchableOpacity
-                onPress={() => todo('Téléchargement')}
+                onPress={() => download(doc)}
+                disabled={progress[doc.id] !== undefined}
                 activeOpacity={0.7}
                 accessibilityLabel={`Télécharger ${doc.title}`}
                 className="ml-[8px] h-[32px] w-[40px] items-center justify-center rounded-[11px] bg-sj-primary-light"
               >
-                <DownloadIcon size={17} />
+                {progress[doc.id] !== undefined ? <ActivityIndicator size="small" color="#2C87F0" /> : <DownloadIcon size={17} />}
               </TouchableOpacity>
             )}
           </TouchableOpacity>

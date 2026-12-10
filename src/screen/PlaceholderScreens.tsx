@@ -13,6 +13,5 @@ const ComingSoon: React.FC<{ title: string; note: string }> = ({ title, note }) 
   );
 };
 
-/** Écrans provisoires : à remplacer au fur et à mesure (06/07, 09). */
-export const ChatScreen = () => <ComingSoon title="Chat IA" note="Écrans 06 et 07 : à venir." />;
+/** Écrans provisoires : à remplacer au fur et à mesure (09). */
 export const ProfileScreen = () => <ComingSoon title="Profil" note="Écran 09 : à venir." />;

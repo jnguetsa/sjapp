@@ -20,6 +20,9 @@ const TABS: Record<string, { label: string; Icon: React.FC<{ size?: number; colo
 export const TabBar: React.FC<BottomTabBarProps> = ({ state, navigation }) => {
   const insets = useSafeAreaInsets();
 
+  // Le chat (écrans 06/07) occupe tout l'écran : pas de barre d'onglets
+  if (state.routes[state.index]?.name === 'Chat') return null;
+
   return (
     <View
       className="flex-row bg-[#071522] px-[11px] pt-[10px]"

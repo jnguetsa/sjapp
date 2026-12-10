@@ -1,52 +1,46 @@
 import React, { useMemo, useState } from 'react';
-import { Alert, FlatList, ScrollView, Share, StatusBar, Text, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, Alert, FlatList, RefreshControl, ScrollView, Share, StatusBar, Text, TouchableOpacity, View } from 'react-native';
 import { BottomTabScreenProps } from '@react-navigation/bottom-tabs';
+import { useNavigation } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { DocumentActionsSheet } from '@/components/DocumentActionsSheet';
 import { CheckIcon, DotsIcon, DownloadIcon } from '@/components/Icons';
 import { SearchHeader } from '@/components/SearchHeader';
+import type { RootStackParamList } from '@/navigation/AppNavigator';
 import type { MainTabParamList } from '@/navigation/MainTabs';
+import { useDocuments } from '@/hooks/useDocuments';
+import { recordOpened } from '@/services/documents';
 import type { DocItem } from '@/types/document';
+import { viewerParamsForDoc } from '@/types/viewer';
 
 type Props = BottomTabScreenProps<MainTabParamList, 'Documents'>;
-
-// TODO : remplacer par GET /documents (espaces de l'utilisateur) + état de téléchargement local
-const DOCS: DocItem[] = [
-  { id: '1', title: 'Règlement des études 2026', meta: 'Public • 1,8 Mo • 12/11', type: 'pdf', available: true },
-  { id: '2', title: 'Schéma_TP_Archi.png', meta: 'L4 ISI • 3,1 Mo • 08/11', type: 'img', available: true },
-  { id: '3', title: 'Cours d’analyse financière', meta: 'L4 ISI • 4,2 Mo • 48 pages', type: 'pdf', available: false },
-  {
-    id: '4',
-    title: 'All about RAG.pdf',
-    meta: 'L4 ISI • 2,4 Mo • 24 pages',
-    sheetMeta: 'L4 ISI • 2,4 Mo • 24 pages • 12/11',
-    type: 'pdf',
-    available: true,
-  },
-];
 
 type FilterKey = 'all' | 'pdf' | 'img' | 'downloaded';
 
 /** Écran 05 : Mes Documents (recherche, filtres, liste, menu « ⋯ »). */
 export const DocumentsScreen: React.FC<Props> = ({ navigation }) => {
+  const root = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState<FilterKey>('all');
+  const { docs: all, loading, error, fromCache, progress, reload, download } = useDocuments();
+  const [refreshing, setRefreshing] = useState(false);
   const [selected, setSelected] = useState<DocItem | null>(null);
   const [sheetVisible, setSheetVisible] = useState(false);
 
-  const downloadedCount = DOCS.filter((d) => d.available).length;
+  const downloadedCount = all.filter((d) => d.available).length;
 
   const docs = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return DOCS.filter((d) => {
+    return all.filter((d) => {
       if (filter === 'pdf' && d.type !== 'pdf') return false;
       if (filter === 'img' && d.type !== 'img') return false;
       if (filter === 'downloaded' && !d.available) return false;
       return q ? d.title.toLowerCase().includes(q) : true;
     });
-  }, [query, filter]);
+  }, [all, query, filter]);
 
   const chips: { key: FilterKey; label: string }[] = [
-    { key: 'all', label: `Tous (${DOCS.length})` },
+    { key: 'all', label: `Tous (${all.length})` },
     { key: 'pdf', label: 'PDF' },
     { key: 'img', label: 'Images' },
     { key: 'downloaded', label: 'Téléchargés' },
@@ -58,7 +52,15 @@ export const DocumentsScreen: React.FC<Props> = ({ navigation }) => {
   };
   const closeMenu = () => setSheetVisible(false);
 
-  const todo = (what: string, doc: DocItem) => Alert.alert(doc.title, `${what} : à brancher.`);
+  const openViewer = (doc: DocItem) => {
+    recordOpened(doc.id);
+    root.navigate('Viewer', viewerParamsForDoc(doc));
+  };
+  const onRefresh = async () => {
+    setRefreshing(true);
+    await reload();
+    setRefreshing(false);
+  };
 
   return (
     <View className="flex-1 bg-sj-bg">
@@ -109,12 +111,33 @@ export const DocumentsScreen: React.FC<Props> = ({ navigation }) => {
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
         ItemSeparatorComponent={() => <View className="h-[10px]" />}
+        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor="#2C87F0" colors={['#2C87F0']} />}
+        ListHeaderComponent={
+          fromCache ? (
+            <Text className="mb-[10px] text-center font-jakarta-semibold text-[10.5px] text-[#B45309]">
+              Hors ligne : liste enregistrée sur le téléphone
+            </Text>
+          ) : null
+        }
         ListEmptyComponent={
-          <Text className="mt-[24px] text-center font-jakarta text-[12px] text-sj-gray">Aucun document trouvé.</Text>
+          loading ? (
+            <View className="mt-[32px] items-center">
+              <ActivityIndicator color="#2C87F0" />
+            </View>
+          ) : error ? (
+            <View className="mt-[24px] items-center">
+              <Text className="text-center font-jakarta text-[12px] text-sj-gray">{error}</Text>
+              <TouchableOpacity onPress={onRefresh} activeOpacity={0.7} className="mt-[10px]">
+                <Text className="font-jakarta-bold text-[12px] text-sj-primary">Réessayer</Text>
+              </TouchableOpacity>
+            </View>
+          ) : (
+            <Text className="mt-[24px] text-center font-jakarta text-[12px] text-sj-gray">Aucun document trouvé.</Text>
+          )
         }
         renderItem={({ item }) => (
           <TouchableOpacity
-            onPress={() => todo('Ouverture', item)} // TODO : visualiseur (écran 08)
+            onPress={() => openViewer(item)}
             activeOpacity={0.8}
             className="h-[62px] flex-row items-center rounded-[16px] border border-sj-border bg-white pl-[12px]"
           >
@@ -140,12 +163,13 @@ export const DocumentsScreen: React.FC<Props> = ({ navigation }) => {
               </View>
             ) : (
               <TouchableOpacity
-                onPress={() => todo('Téléchargement', item)}
+                onPress={() => download(item)}
+                disabled={progress[item.id] !== undefined}
                 activeOpacity={0.7}
                 accessibilityLabel={`Télécharger ${item.title}`}
                 className="ml-[8px] h-[32px] w-[40px] items-center justify-center rounded-[11px] bg-sj-primary-light"
               >
-                <DownloadIcon size={17} />
+                {progress[item.id] !== undefined ? <ActivityIndicator size="small" color="#2C87F0" /> : <DownloadIcon size={17} />}
               </TouchableOpacity>
             )}
 
@@ -173,11 +197,12 @@ export const DocumentsScreen: React.FC<Props> = ({ navigation }) => {
         }}
         onOpen={(doc) => {
           closeMenu();
-          todo('Ouverture', doc); // TODO : visualiseur (écran 08)
+          openViewer(doc);
         }}
         onDownload={(doc) => {
           closeMenu();
-          todo('Téléchargement', doc);
+          if (!doc.available) download(doc);
+          else Alert.alert(doc.title, 'Déjà téléchargé sur ce téléphone.');
         }}
         onShare={async (doc) => {
           closeMenu();

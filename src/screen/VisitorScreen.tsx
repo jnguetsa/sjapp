@@ -1,49 +1,34 @@
 import React, { useMemo, useState } from 'react';
-import { Alert, ScrollView, StatusBar, Text, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, ScrollView, StatusBar, Text, TouchableOpacity, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { DownloadIcon, GoogleIcon } from '@/components/Icons';
+import { CheckIcon, DownloadIcon, GoogleIcon } from '@/components/Icons';
 import { PrimaryButton } from '@/components/PrimaryButton';
+import { SearchHeader } from '@/components/SearchHeader';
+import { useDocuments } from '@/hooks/useDocuments';
 import { useGoogleAuth } from '@/hooks/useGoogleAuth';
+import { routeAfterLogin } from '@/services/auth';
 import { RootStackParamList } from '@/navigation/AppNavigator';
-import {SearchHeader} from "@/components/SearchHeader";
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Visitor'>;
-
-interface PublicDoc {
-  id: string;
-  title: string;
-  meta: string;
-}
-
-// TODO : remplacer par GET `${API_URL}/public/documents` (documents sans compte)
-const PUBLIC_DOCS: PublicDoc[] = [
-  { id: '1', title: 'Règlement intérieur 2026', meta: 'Public • 1,8 Mo • 12/11' },
-  { id: '2', title: 'Emploi du temps S1', meta: 'Public • 0,6 Mo • 03/11' },
-  { id: '3', title: 'Calendrier académique', meta: 'Public • 0,4 Mo • 01/09' },
-  { id: '4', title: 'Présentation de l’école', meta: 'Public • 3,2 Mo • 15/08' },
-  { id: '5', title: 'Frais de scolarité', meta: 'Public • 0,3 Mo • 15/08' },
-];
 
 /** Écran 15 : documents publics, sans compte. */
 export const VisitorScreen: React.FC<Props> = ({ navigation }) => {
   const insets = useSafeAreaInsets();
   const [query, setQuery] = useState('');
+  const { docs: all, loading, error, progress, reload, download } = useDocuments(true);
 
   const { signIn, isLoading } = useGoogleAuth({
-    onSuccess: () => navigation.replace('Terms'), // TODO : Accueil si les conditions sont déjà acceptées
+    onSuccess: () => {
+      routeAfterLogin().then((route) => navigation.reset({ index: 0, routes: [{ name: route }] }));
+    },
     onNoSpace: () => navigation.replace('NoSpace'),
   });
 
   const docs = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return q ? PUBLIC_DOCS.filter((d) => d.title.toLowerCase().includes(q)) : PUBLIC_DOCS;
-  }, [query]);
-
-  const onDownload = (doc: PublicDoc) => {
-    // TODO : télécharger / ouvrir le PDF (expo-file-system + expo-sharing, ou Linking.openURL)
-    Alert.alert(doc.title, 'Téléchargement à brancher.');
-  };
+    return q ? all.filter((d) => d.title.toLowerCase().includes(q)) : all;
+  }, [all, query]);
 
   return (
     <View className="flex-1 bg-sj-bg">
@@ -88,17 +73,35 @@ export const VisitorScreen: React.FC<Props> = ({ navigation }) => {
               <Text className="mt-[3px] font-jakarta text-[10.5px] leading-[14px] text-sj-gray">{doc.meta}</Text>
             </View>
             <TouchableOpacity
-              onPress={() => onDownload(doc)}
+              onPress={() => download(doc)}
+              disabled={doc.available || progress[doc.id] !== undefined}
               activeOpacity={0.7}
               accessibilityLabel={`Télécharger ${doc.title}`}
               className="ml-[8px] h-[32px] w-[40px] items-center justify-center rounded-[11px] bg-sj-primary-light"
             >
-              <DownloadIcon size={17} />
+              {progress[doc.id] !== undefined ? (
+                <ActivityIndicator size="small" color="#2C87F0" />
+              ) : doc.available ? (
+                <CheckIcon size={14} />
+              ) : (
+                <DownloadIcon size={17} />
+              )}
             </TouchableOpacity>
           </View>
         ))}
 
-        {docs.length === 0 ? (
+        {loading ? (
+          <View className="mt-[24px] items-center">
+            <ActivityIndicator color="#2C87F0" />
+          </View>
+        ) : error ? (
+          <View className="mt-[24px] items-center">
+            <Text className="text-center font-jakarta text-[12px] text-sj-gray">{error}</Text>
+            <TouchableOpacity onPress={reload} activeOpacity={0.7} className="mt-[10px]">
+              <Text className="font-jakarta-bold text-[12px] text-sj-primary">Réessayer</Text>
+            </TouchableOpacity>
+          </View>
+        ) : docs.length === 0 ? (
           <Text className="mt-[24px] text-center font-jakarta text-[12px] text-sj-gray">Aucun document trouvé.</Text>
         ) : null}
 
