@@ -19,10 +19,23 @@
       }
     },
     "production": {
-      "autoIncrement": true
+      "channel": "production",
+      "autoIncrement": true,
+      "android": {
+        "buildType": "app-bundle"
+      },
+      "env": {
+        "EXPO_PUBLIC_API_URL": "https://votre-domaine-production.com",
+        "EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID": "630054931126-6ps1r7uche2rden7dgc0knpj3lprprv5.apps.googleusercontent.com"
+      }
     }
   },
   "submit": {
-    "production": {}
+    "production": {
+      "android": {
+        "serviceAccountKeyPath": "./google-play-service-account.json",
+        "track": "internal"
+      }
+    }
   }
 }
