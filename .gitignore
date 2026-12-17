@@ -2,7 +2,7 @@
 
 # dependencies
 node_modules/
-
+sha.md
 # Expo
 .expo/
 dist/

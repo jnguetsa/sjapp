@@ -22,7 +22,7 @@
     },
     "web": {
       "bundler": "metro",
-      "output": "server",
+      "output": "single",
       "favicon": "./assets/images/favicon.png"
     },
     "plugins": [
@@ -47,7 +47,8 @@
           }
         }
       ],
-      "react-native-blob-util"
+      "react-native-blob-util",
+      "expo-status-bar"
     ],
     "experiments": {
       "typedRoutes": true,
@@ -62,6 +63,12 @@
       "eas": {
         "projectId": "97fcd22e-cd6e-4fff-823b-8119a0ae76e7"
       }
+    },
+    "runtimeVersion": {
+      "policy": "appVersion"
+    },
+    "updates": {
+      "url": "https://u.expo.dev/97fcd22e-cd6e-4fff-823b-8119a0ae76e7"
     }
   }
 }
